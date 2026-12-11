@@ -12,4 +12,14 @@ for(const part of ['Wheels','Exterior','Interiors','ArmFront','ArmRear','Chassis
  const material=craneDoc.materials.find(m=>m.name===name);
  if(!material||(material.alphaMode??'OPAQUE')!=='OPAQUE')throw Error('Material de grúa debe ser opaco: '+name);
 }
+// Version 8 keeps original-resolution PNGs outside the GLB. Validate every
+// referenced file so a deployment cannot omit a texture or contain a JPEG.
+for(const image of craneDoc.images??[]){
+ if(!image.uri||!/^mina-v8-textures\/[a-f0-9]{64}\.png$/.test(image.uri))throw Error('Textura v8 debe ser PNG externo sin pérdida');
+ const path=new URL('../assets/'+image.uri,import.meta.url);
+ if(!existsSync(path))throw Error('Falta textura '+image.uri);
+ const texture=readFileSync(path);
+ if(texture.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')throw Error('PNG inválido '+image.uri);
+ if(texture.length>=100*1024*1024)throw Error('Textura supera límite de GitHub');
+}
 console.log('OK: ocho modelos GLB completos, dentro del límite de GitHub y grúa opaca');
