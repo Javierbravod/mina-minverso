@@ -48,7 +48,8 @@ window.minaVersion=version;
 
 const scene=new THREE.Scene();scene.background=new THREE.Color('#0a0d36');
 const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,100000);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<=700?1.5:1.7));renderer.localClippingEnabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;$('viewer').appendChild(renderer.domElement);
+function createRenderer(){let lastError;for(const options of [{antialias:true,powerPreference:'default'},{antialias:false,powerPreference:'default'}]){try{return new THREE.WebGLRenderer(options);}catch(error){lastError=error;}}throw new Error('WebGL no está disponible. Cierra las pestañas del visor y reinicia completamente el navegador. Si persiste, comprueba la aceleración gráfica en su configuración.',{cause:lastError});}
+const renderer=createRenderer();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<=700?1.5:1.7));renderer.localClippingEnabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;$('viewer').appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.08;controls.screenSpacePanning=true;
 // Rendimiento: se dibuja solo cuando algo cambia y se baja la resolución mientras se orbita.
 const maxPR=Math.min(devicePixelRatio,innerWidth<=700?1.5:1.7);let curPR=maxPR,dirty=true,restoreTimer;
@@ -228,3 +229,7 @@ document.addEventListener('keydown',event=>{
 renderer.domElement.addEventListener('pointerdown',()=>{if(mobile()){closeSheets('none');syncSheetState();}});
 if(!document.documentElement.requestFullscreen)$('fullscreen').hidden=true;
 if(mobile()){const h=$('touch-hint');h.hidden=false;setTimeout(()=>h.hidden=true,5200);}
+
+// Release this page's GPU context when navigating away or closing the tab.
+addEventListener('pagehide',()=>{renderer.setAnimationLoop(null);renderer.dispose();renderer.forceContextLoss();draco.dispose();});
+addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
