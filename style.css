@@ -1,26 +1,28 @@
-/* Minverso · Explorador 3D — sistema de interfaz
-   Superficie de trabajo oscura (Operate): el modelo es el protagonista, la interfaz se retira. */
+/* Minverso · Explorador 3D
+   Identidad de minverso.com: azul profundo, turquesa y naranja. */
 
 :root{
   color-scheme:dark;
-  --font-ui:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --font-display:'Space Grotesk','DM Sans',system-ui,sans-serif;
+  --font-ui:'Sora',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-display:var(--font-ui);
 
-  --bg:#141d22;
-  --surface:#18242b;
-  --surface-2:#1e2d35;
-  --surface-3:#26373f;
-  --line:#ffffff1c;
-  --line-strong:#ffffff33;
-  --text:#eef3f4;
-  --text-2:#b4c1c6;
-  --text-3:#8fa1a8;
-  --accent:#c8f36b;
-  --accent-strong:#d9ff86;
-  --on-accent:#1b2a12;
+  --bg:#0a0d36;
+  --surface:#141638;
+  --surface-2:#1b2048;
+  --surface-3:#252d57;
+  --line:#a6baff24;
+  --line-strong:#a6baff47;
+  --text:#f5f7ff;
+  --text-2:#c0cbea;
+  --text-3:#97a9d0;
+  --accent:#05f2db;
+  --accent-strong:#79fff0;
+  --on-accent:#0a1830;
+  --action:#fb8e52;
+  --action-hover:#ffab7b;
 
-  --r-sm:8px;--r-md:12px;--r-lg:16px;
-  --shadow:0 1px 2px #0005,0 12px 32px -8px #0008;
+  --r-sm:10px;--r-md:14px;--r-lg:22px;
+  --shadow:0 16px 48px -14px #03051ad9,0 1px 0 #ffffff0a inset;
   --ease:cubic-bezier(.22,1,.36,1);
 
   --gutter:24px;
@@ -179,6 +181,54 @@ footer b{font-weight:500;color:var(--text-2)}footer em{margin:0 8px;font-style:n
 #progress{display:block;height:100%;width:2%;background:var(--accent);transition:width .3s var(--ease)}
 #load-retry{margin-top:18px}
 
+/* ---------- Identidad y acabados ---------- */
+.brand{padding:8px 16px 8px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow)}
+.brand-sub{color:var(--text-2);font-size:10px;letter-spacing:.16em}
+.live>i{box-shadow:0 0 0 4px #05f2db15}
+aside{top:102px;padding:24px;max-height:calc(100dvh - 158px);background:linear-gradient(155deg,#1b2048 0%,var(--surface) 55%)}
+.panel-eyebrow{display:block;margin-bottom:10px;font-size:10px;font-weight:600;letter-spacing:.18em;color:var(--accent);text-transform:uppercase}
+h1{font-size:22px;line-height:1.3;letter-spacing:-.04em}
+h2{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.intro{font-size:12px;line-height:1.7}
+.divider{margin:20px 0;background:linear-gradient(90deg,var(--line-strong),var(--line))}
+.layer-actions{margin:8px 0 12px;font-size:11px}
+.layer-actions button{font-size:10px;padding:0 9px;min-height:32px}
+#layers{gap:6px}
+.layer{padding:10px;min-height:44px;border:1px solid transparent;background:#ffffff04;font-size:12px;transition:background .18s var(--ease),border-color .18s var(--ease)}
+.layer:hover{border-color:var(--line-strong);background:var(--surface-2);color:var(--text)}
+.layer:has(input:focus-visible){border-color:var(--accent)}
+.layer>span{flex:1;gap:8px}
+.layer-count{font-size:10px;padding:2px 5px;border-radius:5px;background:#0a0d3659}
+.dot{width:8px;height:8px;border-radius:50%}
+.section-label{font-size:12px}
+.reset{min-height:44px;background:var(--action);color:var(--on-accent);border-color:var(--action);font-size:12px;box-shadow:0 4px 16px #fb8e5214}
+.reset .ico{color:inherit}
+.reset:hover{background:var(--action-hover);border-color:var(--action-hover)}
+.source{font-size:10px;line-height:1.6}
+.source-label{font-size:9px;letter-spacing:.1em;text-transform:uppercase}
+#cut-toggle{top:102px}
+#cut-panel{top:156px}
+#cut-panel,#commands-panel{padding:22px;background:linear-gradient(145deg,#1b2048,var(--surface));border-color:var(--line-strong)}
+.commands-heading h2{text-transform:none;letter-spacing:-.03em}
+.commands-heading span{display:inline-block;margin-top:4px;padding:3px 7px;border:1px solid var(--line);border-radius:5px;font-size:9px;letter-spacing:.06em}
+.commands-intro{font-size:12px;line-height:1.7}
+.command-entry input:focus{box-shadow:0 0 0 3px #05f2db1a}
+.command-entry button{background:var(--action);color:var(--on-accent)}
+.command-entry button:hover{background:var(--action-hover)}
+.views{gap:4px;padding:6px}
+.views button{min-height:40px;font-size:12px}
+.views button.active{background:#05f2db14;box-shadow:0 0 0 1px #05f2db30 inset}
+footer{background:linear-gradient(to top,#080b2be6,transparent);font-size:10px}
+#loading{background:radial-gradient(ellipse at 50% 35%,#202956,var(--bg) 65%)}
+.load-box{width:min(360px,85vw);padding:36px 28px;background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
+.progress{height:4px}
+#progress{background:linear-gradient(90deg,var(--accent),#64b5f6)}
+
+/* Keep floating controls separate on compact desktop screens. */
+@media(min-width:701px) and (max-width:1100px){
+  .views{left:auto;right:var(--gutter);transform:none;bottom:108px}
+}
+
 /* ---------- Móvil ---------- */
 @media(max-width:700px){
   :root{--gutter:12px}
@@ -186,6 +236,7 @@ footer b{font-weight:500;color:var(--text-2)}footer em{margin:0 8px;font-style:n
   header{top:calc(10px + env(safe-area-inset-top))}
   .logo{height:38px}
   .brand-sub{display:none}
+  .brand{padding:6px 10px}
   .live{min-height:44px;padding:0 12px 0 14px;cursor:pointer;font-size:11px;letter-spacing:.05em}
   .versions a{min-height:44px;font-size:14px;padding:0 12px}
 
@@ -199,7 +250,7 @@ footer b{font-weight:500;color:var(--text-2)}footer em{margin:0 8px;font-style:n
   aside,#cut-panel,#commands-panel{display:none;position:fixed;z-index:6;left:var(--gutter);right:var(--gutter);top:auto;width:auto;bottom:calc(var(--tabbar-h) + 10px + env(safe-area-inset-bottom));max-height:46dvh;overflow:auto;padding:16px 18px;-webkit-overflow-scrolling:touch}
   .controls-open aside{display:block;animation:pop .28s var(--ease)}
   #cut-panel:not([hidden]),#commands-panel:not([hidden]){display:block}
-  aside h1,.intro,.source,.intro+.divider{display:none}
+  aside h1,.intro,.source,.intro+.divider,.panel-eyebrow{display:none}
   .divider{margin:12px 0}
   .layer{min-height:44px;font-size:15px}
   .layer-actions button{min-height:44px}

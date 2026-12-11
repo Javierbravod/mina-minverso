@@ -1,15 +1,15 @@
 # Mina Minverso
 
-Código y siete modelos 3D públicos del visor https://mina.minverso.cl/. El sitio conserva su pantalla de acceso; los archivos de este repositorio son públicos por decisión del propietario.
+Código y ocho versiones del visor https://mina.minverso.cl/, incluida una versión 8 de prueba con dos camiones CAEX. El sitio conserva su pantalla de acceso; el repositorio es público por decisión del propietario.
 
 ## Publicación
 
-Vercel publica la rama `main` de este repositorio. Los modelos se sirven desde el mismo dominio protegido del visor; GitHub conserva el código fuente y las siete versiones.
+Vercel publica la rama `main` de este repositorio. Los modelos se sirven desde el mismo dominio protegido del visor. La versión 7 continúa como predeterminada; la versión 8 se selecciona en el menú o con `?version=8`.
 
 ## Desarrollo y validación
 
 - Instalar dependencias: `npm ci`.
-- Validar sintaxis y los siete GLB: `npm test`.
+- Validar sintaxis y los ocho GLB: `npm test`.
 - Probar acceso y middleware con `vercel dev`; configurar los secretos localmente fuera de Git.
 
 ## Variables privadas
@@ -18,7 +18,7 @@ Configurar `MINA_ACCESS_PASSWORD` y `MINA_SESSION_SECRET` en Vercel. Nunca inclu
 
 ## Modelos
 
-`app.js` selecciona una sola versión según `?version=1` a `?version=7` (predeterminada: 7). Cada GLB es menor de 100 MiB, por lo que se almacena como archivo normal en el repositorio. No se usa Git LFS.
+`app.js` selecciona una sola versión según `?version=1` a `?version=8` (predeterminada: 7; versión 8 en evaluación). Cada GLB es menor de 100 MiB, por lo que se almacena como archivo normal en el repositorio. No se usa Git LFS.
 
 La copia idéntica `assets/mina.glb` se excluye del repositorio y del despliegue. `vercel.json` mantiene esa URL mediante una reescritura a `assets/mina-v1.glb`, conservando la protección del middleware.
 

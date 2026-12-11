@@ -5,6 +5,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 const $=id=>document.getElementById(id);
 const versions = {
+  '8': { name: 'Versión 8 · CAEX', asset: 'mina-v8-caex.glb' },
   '1': { name: 'Versión 1', asset: 'mina-v1.glb' },
   '2': { name: 'Versión 2 · B2', asset: 'mina-v2-b2.glb' },
   '3': { name: 'Versión 3 · CH4', asset: 'mina-v3-ch4.glb' },
@@ -16,7 +17,7 @@ const versions = {
 const requestedVersion = new URLSearchParams(location.search).get('version');
 const version = Object.hasOwn(versions, requestedVersion) ? requestedVersion : '7';
 const { name: versionName, asset } = versions[version];
-if (['5','6','7'].includes(version)) {
+if (['5','6','7','8'].includes(version)) {
   $('model-heading').textContent='Chancador completo';
   $('model-description').textContent='Terreno, muros, equipos y grúa móvil con las texturas del paquete Unity.';
   $('source-name').textContent=version === '6'
@@ -24,6 +25,11 @@ if (['5','6','7'].includes(version)) {
     : 'Chancador_Completo.unitypackage';
 }
 if (version === '7') $('source-name').textContent='Chancador_Completov2.unitypackage';
+if (version === '8') {
+  $('source-name').textContent='Chancador_Completov3.unitypackage';
+  $('model-description').textContent='Planta, grúa móvil y dos camiones CAEX. Vista de prueba de la entrega de Estela.';
+  $('caex-tools').hidden=false;
+}
 if (version === '4') {
   $('model-heading').textContent='Chancador en su terreno';
   $('model-description').textContent='Terreno texturizado, muros y grúa móvil.';
@@ -39,7 +45,7 @@ document.querySelectorAll('[data-version]').forEach(a=>{a.classList.toggle('acti
 if(version==='1'){$('model-heading').innerHTML='El terreno,<br>desde otra perspectiva.';$('model-description').textContent='Topografía y muros del modelo original.';$('source-name').textContent='CHCO-0220-CL-MOD-00001_CH4';}
 window.minaVersion=version;
 
-const scene=new THREE.Scene();scene.background=new THREE.Color('#1c2a32');
+const scene=new THREE.Scene();scene.background=new THREE.Color('#0a0d36');
 const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,100000);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<=700?1.5:1.7));renderer.localClippingEnabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;$('viewer').appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.08;controls.screenSpacePanning=true;
@@ -63,8 +69,8 @@ function view(type='perspective'){if(!model)return;controls.target.copy(center);
 const onModel=gltf=>{model=gltf.scene;scene.add(model);const completeBox=new THREE.Box3().setFromObject(model);box=new THREE.Box3();model.traverse(o=>{if((o.isMesh||o.isLine)&&o.userData.layer==='Topografía')box.expandByObject(o);});if(box.isEmpty())box.copy(completeBox);center=box.getCenter(new THREE.Vector3());size=box.getSize(new THREE.Vector3());distance=Math.max(...size.toArray())/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)))*1.25;camera.near=Math.max(distance/10000,.01);camera.far=Math.max(distance*30,completeBox.getSize(new THREE.Vector3()).length()*3);camera.updateProjectionMatrix();controls.minDistance=distance*.002;controls.maxDistance=distance*8;
 model.traverse(o=>{if(o.isMesh||o.isLine){meshes.push(o);o.visible=true;let layer=o.userData.layer;for(let p=o.parent;!layer&&p;p=p.parent){if(p.userData.layer)layer=p.userData.layer;else if(/muro/i.test(p.name))layer='Muros';}o.userData.layer=layer||(version==='1'?'Topografía':'Otros elementos');const original=Array.isArray(o.material)?o.material:[o.material];const mats=original.map(m0=>{const key=m0.uuid+'|'+o.userData.layer;let m=matCache.get(key);if(!m){m=m0.clone();if(version==='1'&&m.color)m.color.set(o.userData.layer==='Muros'?'#aeb8bf':'#84907c');if(o.isMesh)m.side=THREE.DoubleSide;if('metalness' in m&&!m.metalnessMap)m.metalness=0;if('roughness' in m&&!m.roughnessMap)m.roughness=.9;matCache.set(key,m);allMats.add(m);}return m;});o.material=Array.isArray(o.material)?mats:mats[0];}});
 const counts=new Map();meshes.forEach(o=>counts.set(o.userData.layer,(counts.get(o.userData.layer)||0)+(o.userData.elementCount??1)));
-const order=['Topografía','Muros','Electricidad','Estructuras','Piping','Equipos y modelo CH4','Grúa móvil','Otros elementos'];
-const colors={'Topografía':'#b7c3aa','Muros':'#b7c9d8','Electricidad':'#f3d45c','Estructuras':'#61c9d9','Piping':'#fa8a76','Equipos y modelo CH4':'#b79be4','Grúa móvil':'#f0ad1a','Otros elementos':'#aabac1'};
+const order=['Topografía','Muros','Electricidad','Estructuras','Piping','Equipos y modelo CH4','Grúa móvil','CAEX 01','CAEX 02','Otros elementos'];
+const colors={'Topografía':'#b7c3aa','Muros':'#b7c9d8','Electricidad':'#f3d45c','Estructuras':'#61c9d9','Piping':'#fa8a76','Equipos y modelo CH4':'#b79be4','Grúa móvil':'#f0ad1a','CAEX 01':'#fb8e52','CAEX 02':'#05f2db','Otros elementos':'#aabac1'};
 $('layers').replaceChildren();for(const name of order.filter(n=>counts.has(n))){const label=document.createElement('label');label.className='layer';const text=document.createElement('span');const dot=document.createElement('i');dot.className='dot';dot.style.background=colors[name];text.append(dot,document.createTextNode(name));const count=document.createElement('small');count.className='layer-count';count.textContent=counts.get(name).toLocaleString('es-CL');text.append(count);const input=document.createElement('input');input.type='checkbox';input.checked=true;input.dataset.layer=name;input.onchange=()=>{
   meshes.forEach(o=>{if(o.userData.layer===name)o.visible=input.checked;});
   syncLayerStatus();
@@ -127,6 +133,20 @@ $('show-layers').onclick=()=>{
  $('layers').querySelectorAll('[data-layer]:not(:checked)').forEach(input=>setLayer(input,true));
  $('layers').querySelector('[data-layer]')?.focus({preventScroll:true});
 };
+document.querySelectorAll('[data-caex]').forEach(button=>button.onclick=()=>{
+ if(!model)return;
+ const target=button.dataset.caex;
+ document.querySelectorAll('[data-caex]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+ document.querySelectorAll('[data-layer]').forEach(input=>setLayer(input,target==='plant'||(target==='both'?input.dataset.layer.startsWith('CAEX '):input.dataset.layer===target)));
+ setCut(100);
+ if(target==='plant'){view();return;}
+ const focusBox=new THREE.Box3();
+ meshes.filter(mesh=>mesh.visible).forEach(mesh=>focusBox.expandByObject(mesh));
+ if(focusBox.isEmpty())return;
+ const focusCenter=focusBox.getCenter(new THREE.Vector3()),focusSize=focusBox.getSize(new THREE.Vector3());
+ const focusDistance=Math.max(...focusSize.toArray())/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)))*1.45*Math.max(1,1/camera.aspect);
+ controls.target.copy(focusCenter);camera.position.copy(focusCenter).add(new THREE.Vector3(1,.5,1).normalize().multiplyScalar(focusDistance));camera.lookAt(focusCenter);controls.update();dirty=true;
+});
 function runCommand(text){
  const command=parseCommand(text);const result=$('command-result');
  if(!command){result.textContent='No reconozco esa frase. Usa los ejemplos o escribe «ayuda». No se ha cambiado el modelo.';return;}
@@ -155,7 +175,7 @@ function toggleVersions(open){
  $('version-toggle').setAttribute('aria-expanded',String(open));
 }
 
-// ===== Móvil: una hoja inferior a la vez, selector de versión y ayuda táctil =====
+// ===== Paneles: una herramienta flotante a la vez, selector y ayuda táctil =====
 const mobile=()=>matchMedia('(max-width:700px)').matches;
 function closeSheets(except){
  if(except!=='layers'){document.body.classList.remove('controls-open');$('panel-toggle').setAttribute('aria-expanded','false');}
@@ -165,7 +185,7 @@ function closeSheets(except){
 }
 function syncSheetState(){document.body.classList.toggle('sheet-open',document.body.classList.contains('controls-open')||!$('cut-panel').hidden||!commandPanel.hidden);}
 const isOpen={layers:()=>document.body.classList.contains('controls-open'),cut:()=>!$('cut-panel').hidden,cmd:()=>!commandPanel.hidden};
-[['panel-toggle','layers'],['cut-toggle','cut'],['commands-toggle','cmd']].forEach(([id,name])=>$(id).addEventListener('click',()=>{if(mobile()&&isOpen[name]())closeSheets(name);syncSheetState();}));
+[['panel-toggle','layers'],['cut-toggle','cut'],['commands-toggle','cmd']].forEach(([id,name])=>$(id).addEventListener('click',()=>{if(isOpen[name]())closeSheets(name);syncSheetState();}));
 $('version-toggle').onclick=()=>{
  const open=$('versions-nav').hidden;
  if(open&&mobile()){closeSheets();syncSheetState();}
