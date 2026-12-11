@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Visor 3D privado de Mina Minverso",
   "scripts": {
-    "check": "node --check app.js && node --check commands.js && node --check middleware.js && node --check login-page.js && node scripts/check-assets.mjs",
+    "check": "node --check app.js && node --check commands.js && node --check middleware.js && node --check login-page.js && node --check texture-memory.js && node --test scripts/texture-memory.test.mjs && node scripts/check-assets.mjs",
     "test": "npm run check"
   },
   "keywords": [],

@@ -1,4 +1,5 @@
 import {parseCommand} from './commands.js';
+import {installTextureMemoryPipeline} from './texture-memory.js';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -51,6 +52,16 @@ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-per
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.08;controls.screenSpacePanning=true;
 // Rendimiento: se dibuja solo cuando algo cambia y se baja la resolución mientras se orbita.
 const maxPR=Math.min(devicePixelRatio,innerWidth<=700?1.5:1.7);let curPR=maxPR,dirty=true,restoreTimer;
+let graphicsFailed=false;
+function showGraphicsError(){
+ graphicsFailed=true;dirty=false;window.minaReady=false;
+ $('loading').style.display='grid';
+ $('load-text').textContent='El visor perdió la conexión con la tarjeta gráfica. Vuelve a cargar el modelo.';
+ $('progress').parentElement.hidden=true;$('load-retry').hidden=false;
+}
+renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();showGraphicsError();});
+// Released CPU bitmaps cannot recreate textures after a context reset.
+renderer.domElement.addEventListener('webglcontextrestored',showGraphicsError);
 function setPR(v){if(Math.abs(v-curPR)<.01)return;curPR=v;renderer.setPixelRatio(v);renderer.setSize(innerWidth,innerHeight);dirty=true;}
 controls.addEventListener('change',()=>{dirty=true;});
 controls.addEventListener('start',()=>{clearTimeout(restoreTimer);if(maxPR>1.05)setPR(Math.max(1,maxPR*.62));});
@@ -59,6 +70,11 @@ controls.addEventListener('end',()=>{clearTimeout(restoreTimer);restoreTimer=set
 const matCache=new Map(),allMats=new Set();let clipOn=false;
 scene.add(new THREE.HemisphereLight(0xe8f3ff,0x515848,1.3));const sun=new THREE.DirectionalLight(0xfff6e7,2.0);sun.position.set(1,2,1);scene.add(sun);const fill=new THREE.DirectionalLight(0x9bbbd7,.7);fill.position.set(-1,.4,-1);scene.add(fill);
 const draco=new DRACOLoader().setDecoderPath('/vendor/draco/');const loader=new GLTFLoader().setDRACOLoader(draco);
+draco.setWorkerLimit(2);
+if(version==='8')installTextureMemoryPipeline(loader,renderer,(phase,count,total)=>{
+ if(graphicsFailed)return;
+ $('load-text').textContent=phase==='decode'?`Cargando texturas originales · ${count}`:`Preparando vista · ${count} de ${total}`;
+});
 let model,box,center,size,distance,meshes=[];const plane=new THREE.Plane(new THREE.Vector3(0,-1,0),1e8);
 function offset(){camera.setViewOffset(innerWidth,innerHeight,innerWidth>700?-145:0,0,innerWidth,innerHeight);}offset();
 function view(type='perspective'){if(!model)return;controls.target.copy(center);const offsets={perspective:new THREE.Vector3(1,.65,1),top:new THREE.Vector3(0,1,.0001),front:new THREE.Vector3(0,.12,1)};camera.position.copy(center).add(offsets[type].normalize().multiplyScalar(distance*Math.max(1,1/camera.aspect)*(innerWidth<=700?.5:1)));camera.up.set(0,1,0);camera.lookAt(center);controls.update();document.querySelectorAll('[data-view]').forEach(b=>{
@@ -75,7 +91,11 @@ $('layers').replaceChildren();for(const name of order.filter(n=>counts.has(n))){
   meshes.forEach(o=>{if(o.userData.layer===name)o.visible=input.checked;});
   syncLayerStatus();
  };label.append(text,input);$('layers').append(label);}
-syncLayerStatus();setCut(100);view();$('loading').style.display='none';$('status').textContent=`${versionName} · ${[...counts.values()].reduce((a,b)=>a+b,0).toLocaleString('es-CL')} elementos`;window.minaReady=true;window.minaModel=model;window.minaLayers=Object.fromEntries(counts);dirty=true;
+syncLayerStatus();setCut(100);view();
+if(graphicsFailed||renderer.getContext().isContextLost()){showGraphicsError();return;}
+renderer.render(scene,camera);
+if(renderer.getContext().isContextLost()){showGraphicsError();return;}
+$('loading').style.display='none';$('status').textContent=`${versionName} · ${[...counts.values()].reduce((a,b)=>a+b,0).toLocaleString('es-CL')} elementos`;window.minaReady=true;window.minaModel=model;window.minaLayers=Object.fromEntries(counts);dirty=true;
 };
 const onLoadError=error=>{console.error(error);$('load-text').textContent='No se pudo cargar el modelo. Vuelve a intentar para cargar la escena.';$('progress').parentElement.hidden=true;$('load-retry').hidden=false;};
 // La descarga arranca en el <head> (window.__glb) en paralelo con los módulos JS.
@@ -112,7 +132,7 @@ document.addEventListener('fullscreenchange',()=>{
 });
 const raycaster=new THREE.Raycaster();let down;renderer.domElement.addEventListener('pointerdown',e=>down={x:e.clientX,y:e.clientY});renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>5||!model)return;raycaster.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1),camera);const hit=raycaster.intersectObjects(meshes,false).find(h=>h.object.visible&&h.point.y<=plane.constant);if(hit){const sel=$('selection');sel.hidden=false;const nm=hit.object.name.replace(/^.*\//,'').replace(/^(MI?_)/,'').replace(/[._]+/g,' ').trim();const l=document.createElement('b');l.textContent=hit.object.userData.layer;const n=document.createElement('span');n.textContent=nm&&nm!==hit.object.userData.layer?nm:'';sel.replaceChildren(l,...(n.textContent?[n]:[]));}else $('selection').hidden=true;});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;offset();camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);dirty=true;});
-renderer.setAnimationLoop(()=>{controls.update();if(dirty){dirty=false;renderer.render(scene,camera);}});
+renderer.setAnimationLoop(()=>{if(graphicsFailed)return;controls.update();if(dirty){dirty=false;renderer.render(scene,camera);}});
 
 $('panel-toggle').onclick=()=>{const open=document.body.classList.toggle('controls-open');$('panel-toggle').setAttribute('aria-expanded',String(open));};
 

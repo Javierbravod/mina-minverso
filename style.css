@@ -28,6 +28,7 @@
   --gutter:24px;
   --tabbar-h:72px;
 }
+body{background:var(--bg)}
 
 *{box-sizing:border-box}
 html,body{height:100%}
