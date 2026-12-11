@@ -3,4 +3,13 @@ const source=readFileSync(new URL('../app.js',import.meta.url),'utf8');
 const assets=[...source.matchAll(/asset:\s*'([^']+\.glb)'/g)].map(m=>m[1]);
 if(assets.length!==8||new Set(assets).size!==8)throw Error('Se requieren ocho versiones de modelo');
 for(const asset of assets){const path=new URL('../assets/'+asset,import.meta.url);if(!existsSync(path))throw Error('Falta '+asset);const data=readFileSync(path);if(data.readUInt32LE(0)!==0x46546c67||data.readUInt32LE(4)!==2||data.readUInt32LE(8)!==data.length)throw Error('GLB inválido: '+asset);if(statSync(path).size>=100*1024*1024)throw Error('Archivo supera límite de GitHub: '+asset)}
-console.log('OK: ocho modelos GLB completos y dentro del límite de GitHub');
+// The FBX exporter can mistakenly interpret the crane's color maps as alpha.
+// Solid crane surfaces must stay opaque so the boom, chassis and wheels render.
+const craneData=readFileSync(new URL('../assets/mina-v8-caex.glb',import.meta.url));
+const craneDoc=JSON.parse(craneData.subarray(20,20+craneData.readUInt32LE(12)).toString('utf8'));
+for(const part of ['Wheels','Exterior','Interiors','ArmFront','ArmRear','Chassis']){
+ const name='MI_MobileCrane_'+part+'.001';
+ const material=craneDoc.materials.find(m=>m.name===name);
+ if(!material||(material.alphaMode??'OPAQUE')!=='OPAQUE')throw Error('Material de grúa debe ser opaco: '+name);
+}
+console.log('OK: ocho modelos GLB completos, dentro del límite de GitHub y grúa opaca');
