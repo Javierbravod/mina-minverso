@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "rewrites": [
+    {
+      "source": "/assets/mina.glb",
+      "destination": "/assets/mina-v1.glb"
+    }
+  ]
+}
