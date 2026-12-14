@@ -47,13 +47,24 @@ export function streamSurfaces(loader,renderer){
  return async(materials,progress)=>{
   let done=0,failed=0;
   const gl=renderer.getContext();
-  for(const [uri,uses] of [...jobs].sort((a,b)=>Number(b[1][0].slots[0]==='map')-Number(a[1][0].slots[0]==='map'))){
+  const ordered=[...jobs].sort((a,b)=>Number(b[1][0].slots[0]==='map')-Number(a[1][0].slots[0]==='map'));
+  const pending=new Map();
+  async function download(uri){
+   const response=await fetch('/assets/'+uri,{signal:AbortSignal.timeout(60000)});
+   if(!response.ok)throw Error('HTTP '+response.status);
+   return response.blob();
+  }
+  for(const [uri,uses] of ordered){
+   for(const [url] of ordered.slice(done,done+4)){
+    if(!pending.has(url))pending.set(url,download(url).catch(()=>null));
+   }
    if(gl.isContextLost())return;
    let bitmap;
    try{
-    const response=await fetch('/assets/'+uri,{signal:AbortSignal.timeout(60000)});
-    if(!response.ok)throw Error('HTTP '+response.status);
-    bitmap=await createImageBitmap(await response.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
+    const blob=await pending.get(uri);
+    pending.delete(uri);
+    if(!blob)throw Error('Descarga de textura');
+    bitmap=await createImageBitmap(blob,{colorSpaceConversion:'none',premultiplyAlpha:'none'});
     const tex=new THREE.Texture(bitmap);
     tex.flipY=false;
     tex.wrapS=tex.wrapT=THREE.RepeatWrapping;

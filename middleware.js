@@ -73,6 +73,7 @@ export default async function middleware(request) {
   const credentials = authorization.match(/^Basic ([A-Za-z0-9+/]+={0,2})$/i)?.[1] ?? '';
   const expected = Buffer.from(`${username}:${password}`).toString('base64');
   if (validSession(request, secret, password) || matches(credentials, expected)) {
+    if (/^\/assets\/mina-v8-textures\/[a-f0-9]{64}\.png$/.test(url.pathname)) return next({headers:{'Cache-Control':'private, max-age=3600, immutable'}});
     return next({ headers: privateHeaders });
   }
   // The original Android APK handles the HTTP challenge in its native dialog.
