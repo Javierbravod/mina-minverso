@@ -1,11 +1,12 @@
 import {readFileSync,existsSync,statSync} from 'node:fs';
 const source=readFileSync(new URL('../app.js',import.meta.url),'utf8');
 const assets=[...source.matchAll(/asset:\s*'([^']+\.glb)'/g)].map(m=>m[1]);
-if(assets.length!==8||new Set(assets).size!==8)throw Error('Se requieren ocho versiones de modelo');
+if(assets.length!==9||new Set(assets).size!==9)throw Error('Se requieren nueve versiones de modelo');
 for(const asset of assets){const path=new URL('../assets/'+asset,import.meta.url);if(!existsSync(path))throw Error('Falta '+asset);const data=readFileSync(path);if(data.readUInt32LE(0)!==0x46546c67||data.readUInt32LE(4)!==2||data.readUInt32LE(8)!==data.length)throw Error('GLB inválido: '+asset);if(statSync(path).size>=100*1024*1024)throw Error('Archivo supera límite de GitHub: '+asset)}
 // The FBX exporter can mistakenly interpret the crane's color maps as alpha.
 // Solid crane surfaces must stay opaque so the boom, chassis and wheels render.
-const craneData=readFileSync(new URL('../assets/mina-v8-caex.glb',import.meta.url));
+for(const asset of ['mina-v8-caex.glb','mina-v9-planta.glb']){
+const craneData=readFileSync(new URL('../assets/'+asset,import.meta.url));
 const craneDoc=JSON.parse(craneData.subarray(20,20+craneData.readUInt32LE(12)).toString('utf8'));
 for(const part of ['Wheels','Exterior','Interiors','ArmFront','ArmRear','Chassis']){
  const name='MI_MobileCrane_'+part+'.001';
@@ -22,4 +23,5 @@ for(const image of craneDoc.images??[]){
  if(texture.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')throw Error('PNG inválido '+image.uri);
  if(texture.length>=100*1024*1024)throw Error('Textura supera límite de GitHub');
 }
-console.log('OK: ocho modelos GLB completos, dentro del límite de GitHub y grúa opaca');
+}
+console.log('OK: nueve modelos GLB completos, dentro del límite de GitHub y grúa opaca');

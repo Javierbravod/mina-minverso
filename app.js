@@ -1,3 +1,4 @@
+import {setupSky,streamSurfaces} from './environment.js';
 import {parseCommand} from './commands.js';
 import {installTextureMemoryPipeline} from './texture-memory.js';
 import * as THREE from 'three';
@@ -6,6 +7,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 const $=id=>document.getElementById(id);
 const versions = {
+ '9': {name:'Versión 9 · Planta', asset: 'mina-v9-planta.glb'},
   '8': { name: 'Versión 8 · CAEX', asset: 'mina-v8-caex.glb' },
   '1': { name: 'Versión 1', asset: 'mina-v1.glb' },
   '2': { name: 'Versión 2 · B2', asset: 'mina-v2-b2.glb' },
@@ -18,7 +20,7 @@ const versions = {
 const requestedVersion = new URLSearchParams(location.search).get('version');
 const version = Object.hasOwn(versions, requestedVersion) ? requestedVersion : '7';
 const { name: versionName, asset } = versions[version];
-if (['5','6','7','8'].includes(version)) {
+if (['5','6','7','8','9'].includes(version)) {
   $('model-heading').textContent='Chancador completo';
   $('model-description').textContent='Terreno, muros, equipos y grúa móvil con las texturas del paquete Unity.';
   $('source-name').textContent=version === '6'
@@ -30,6 +32,11 @@ if (version === '8') {
   $('source-name').textContent='Chancador_Completov3.unitypackage';
   $('model-description').textContent='Planta, grúa móvil y dos camiones CAEX. Vista de prueba de la entrega de Estela.';
   $('caex-tools').hidden=false;
+}
+if(version==='9'){
+ $('source-name').textContent='Chancador_Completov4.unitypackage';
+ $('model-description').textContent='Chancador primario, sistema eléctrico, grúa móvil y dos camiones CAEX.';
+ $('caex-tools').hidden=false;
 }
 if (version === '4') {
   $('model-heading').textContent='Chancador en su terreno';
@@ -72,6 +79,9 @@ const matCache=new Map(),allMats=new Set();let clipOn=false;
 scene.add(new THREE.HemisphereLight(0xe8f3ff,0x515848,1.3));const sun=new THREE.DirectionalLight(0xfff6e7,2.0);sun.position.set(1,2,1);scene.add(sun);const fill=new THREE.DirectionalLight(0x9bbbd7,.7);fill.position.set(-1,.4,-1);scene.add(fill);
 const draco=new DRACOLoader().setDecoderPath('/vendor/draco/');const loader=new GLTFLoader().setDRACOLoader(draco);
 draco.setWorkerLimit(2);
+const loadSurfaces=version==='9'?streamSurfaces(loader,renderer):null;
+if(version==='9')setupSky(scene,()=>{dirty=true;});
+else $('sky').parentElement.remove();
 if(version==='8')installTextureMemoryPipeline(loader,renderer,(phase,count,total)=>{
  if(graphicsFailed)return;
  $('load-text').textContent=phase==='decode'?`Cargando texturas originales · ${count}`:`Preparando vista · ${count} de ${total}`;
@@ -97,6 +107,13 @@ if(graphicsFailed||renderer.getContext().isContextLost()){showGraphicsError();re
 renderer.render(scene,camera);
 if(renderer.getContext().isContextLost()){showGraphicsError();return;}
 $('loading').style.display='none';$('status').textContent=`${versionName} · ${[...counts.values()].reduce((a,b)=>a+b,0).toLocaleString('es-CL')} elementos`;window.minaReady=true;window.minaModel=model;window.minaLayers=Object.fromEntries(counts);dirty=true;
+if(loadSurfaces){
+ const status=$('status').textContent;
+ loadSurfaces(allMats,(done,total,failed)=>{
+  dirty=true;
+  $('status').textContent=done<total?'Texturas · '+done+' de '+total:failed?'Texturas pendientes · '+failed:status;
+ });
+}
 };
 const onLoadError=error=>{console.error(error);$('load-text').textContent='No se pudo cargar el modelo. Vuelve a intentar para cargar la escena.';$('progress').parentElement.hidden=true;$('load-retry').hidden=false;};
 // La descarga arranca en el <head> (window.__glb) en paralelo con los módulos JS.

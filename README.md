@@ -1,15 +1,15 @@
 # Mina Minverso
 
-Código y ocho versiones del visor https://mina.minverso.cl/, incluida una versión 8 de prueba con dos camiones CAEX. El sitio conserva su pantalla de acceso; el repositorio es público por decisión del propietario.
+Código y nueve versiones del visor https://mina.minverso.cl/, incluida una versión 8 de prueba con dos camiones CAEX. El sitio conserva su pantalla de acceso; el repositorio es público por decisión del propietario.
 
 ## Publicación
 
-Vercel publica la rama `main` de este repositorio. Los modelos se sirven desde el mismo dominio protegido del visor. La versión 7 continúa como predeterminada; la versión 8 se selecciona en el menú o con `?version=8`.
+Vercel publica la rama `main` de este repositorio. Los modelos se sirven desde el mismo dominio protegido del visor. La versión 9 incluye cielo natural opcional y se abre con `?version=9`; la versión 8 se selecciona en el menú o con `?version=8`.
 
 ## Desarrollo y validación
 
 - Instalar dependencias: `npm ci`.
-- Validar sintaxis y los ocho GLB: `npm test`.
+- Validar sintaxis y los nueve GLB: `npm test`.
 - Probar acceso y middleware con `vercel dev`; configurar los secretos localmente fuera de Git.
 
 ## Variables privadas
@@ -18,7 +18,7 @@ Configurar `MINA_ACCESS_PASSWORD` y `MINA_SESSION_SECRET` en Vercel. Nunca inclu
 
 ## Modelos
 
-`app.js` selecciona una sola versión según `?version=1` a `?version=8` (predeterminada: 7; versión 8 en evaluación). Cada GLB es menor de 100 MiB, por lo que se almacena como archivo normal en el repositorio. No se usa Git LFS.
+`app.js` selecciona una sola versión según `?version=1` a `?version=9` (predeterminada: 7; versión 8 en evaluación). Cada GLB es menor de 100 MiB, por lo que se almacena como archivo normal en el repositorio. No se usa Git LFS.
 
 La versión 8 conserva las texturas originales en PNG, sin reducir su resolución ni convertirlas a JPEG. El GLB referencia los archivos de `assets/mina-v8-textures/`; deben publicarse juntos. Los PNG idénticos se comparten entre ambos camiones sin modificar sus píxeles. La descarga inicial de esta versión suma aproximadamente 263 MB de geometría y texturas.
 
