@@ -6,7 +6,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 const $=id=>document.getElementById(id);
-const version='9', versionName='Chancador primario', asset='mina-v10-planta.glb';
+const version='9', versionName='Chancador primario', asset='mina-v10-ajuste.glb';
 $('model-heading').textContent=versionName;
 $('model-description').textContent='Planta, sistema eléctrico, grúa móvil y dos camiones CAEX.';
 $('source-name').textContent='Chancador_Completov5.unitypackage';
