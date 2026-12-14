@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/assets/mina.glb",
-      "destination": "/assets/mina-v9-planta.glb"
+      "destination": "/assets/mina-v10-planta.glb"
     }
   ]
 }
