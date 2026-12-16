@@ -1,3 +1,6 @@
+import {finishDecks} from './decks.js';
+import {flightDetail} from './flight-detail.js';
+import {setupFlight} from './flight.js';
 import {setupSky,streamSurfaces} from './environment.js';
 import {parseCommand} from './commands.js';
 
@@ -6,7 +9,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 const $=id=>document.getElementById(id);
-const version='9', versionName='Chancador primario', asset='mina-v10-descarga.glb';
+const version='9', versionName='Chancador primario', asset='mina-v10-holgura.glb';
 $('model-heading').textContent=versionName;
 $('model-description').textContent='Planta, sistema eléctrico, grúa móvil y un camión CAEX.';
 $('source-name').textContent='Chancador_Completov5.unitypackage';
@@ -45,14 +48,16 @@ else $('sky').parentElement.remove();
 
 let model,box,center,size,distance,meshes=[];const plane=new THREE.Plane(new THREE.Vector3(0,-1,0),1e8);
 function offset(){camera.setViewOffset(innerWidth,innerHeight,innerWidth>700?-145:0,0,innerWidth,innerHeight);}offset();
-function view(type='perspective'){if(!model)return;controls.target.copy(center);const offsets={perspective:new THREE.Vector3(-1,.65,1),top:new THREE.Vector3(0,1,.0001),front:new THREE.Vector3(0,.12,1)};camera.position.copy(center).add(offsets[type].normalize().multiplyScalar(distance*Math.max(1,1/camera.aspect)*(innerWidth<=700?.5:1)));camera.up.set(0,1,0);camera.lookAt(center);controls.update();document.querySelectorAll('[data-view]').forEach(b=>{
+function view(type='perspective'){flight.stop();if(!model)return;controls.target.copy(center);const offsets={perspective:new THREE.Vector3(-1,.65,1),top:new THREE.Vector3(0,1,.0001),front:new THREE.Vector3(0,.12,1)};camera.position.copy(center).add(offsets[type].normalize().multiplyScalar(distance*Math.max(1,1/camera.aspect)*(innerWidth<=700?.5:1)));camera.up.set(0,1,0);camera.lookAt(center);controls.update();document.querySelectorAll('[data-view]').forEach(b=>{
  const active=b.dataset.view===type;
  b.classList.toggle('active',active);
  b.setAttribute('aria-pressed',String(active));
  });}
-const onModel=gltf=>{model=gltf.scene;scene.add(model);const completeBox=new THREE.Box3().setFromObject(model);box=new THREE.Box3();model.traverse(o=>{if((o.isMesh||o.isLine)&&o.userData.layer==='Topografía')box.expandByObject(o);});if(box.isEmpty())box.copy(completeBox);center=box.getCenter(new THREE.Vector3());size=box.getSize(new THREE.Vector3());distance=Math.max(...size.toArray())/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)))*1.25;camera.near=Math.max(distance/10000,.01);camera.far=Math.max(distance*30,completeBox.getSize(new THREE.Vector3()).length()*3);camera.updateProjectionMatrix();controls.minDistance=distance*.002;controls.maxDistance=distance*8;
+const detail=flightDetail(()=>{dirty=true});
+const onModel=gltf=>{detail.prepare(gltf);model=gltf.scene;scene.add(model);const completeBox=new THREE.Box3().setFromObject(model);box=new THREE.Box3();model.traverse(o=>{if((o.isMesh||o.isLine)&&o.userData.layer==='Topografía')box.expandByObject(o);});if(box.isEmpty())box.copy(completeBox);center=box.getCenter(new THREE.Vector3());size=box.getSize(new THREE.Vector3());distance=Math.max(...size.toArray())/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)))*1.25;camera.near=Math.max(distance/10000,.01);camera.far=Math.max(distance*30,completeBox.getSize(new THREE.Vector3()).length()*3);camera.updateProjectionMatrix();controls.minDistance=distance*.002;controls.maxDistance=distance*8;
 model.traverse(o=>{if(o.isMesh||o.isLine){meshes.push(o);o.visible=true;let layer=o.userData.layer;for(let p=o.parent;!layer&&p;p=p.parent){if(p.userData.layer)layer=p.userData.layer;else if(/muro/i.test(p.name))layer='Muros';}o.userData.layer=layer||(version==='1'?'Topografía':'Otros elementos');const original=Array.isArray(o.material)?o.material:[o.material];const mats=original.map(m0=>{const key=m0.uuid+'|'+o.userData.layer;let m=matCache.get(key);if(!m){m=m0.clone();if(version==='1'&&m.color)m.color.set(o.userData.layer==='Muros'?'#aeb8bf':'#84907c');if(o.isMesh)m.side=THREE.DoubleSide;if('metalness' in m&&!m.metalnessMap)m.metalness=0;if('roughness' in m&&!m.roughnessMap)m.roughness=.9;matCache.set(key,m);allMats.add(m);}return m;});o.material=Array.isArray(o.material)?mats:mats[0];}});
 const counts=new Map();meshes.forEach(o=>counts.set(o.userData.layer,(counts.get(o.userData.layer)||0)+(o.userData.elementCount??1)));
+finishDecks(gltf,allMats,()=>{dirty=true});
 const order=['Topografía','Muros','Electricidad','Estructuras','Piping','Equipos y modelo CH4','Grúa móvil','CAEX 01','Otros elementos'];
 const colors={'Topografía':'#b7c3aa','Muros':'#b7c9d8','Electricidad':'#f3d45c','Estructuras':'#61c9d9','Piping':'#fa8a76','Equipos y modelo CH4':'#b79be4','Grúa móvil':'#f0ad1a','CAEX 01':'#fb8e52','Otros elementos':'#aabac1'};
 $('layers').replaceChildren();for(const name of order.filter(n=>counts.has(n))){const label=document.createElement('label');label.className='layer';const text=document.createElement('span');const dot=document.createElement('i');dot.className='dot';dot.style.background=colors[name];text.append(dot,document.createTextNode(name));const count=document.createElement('small');count.className='layer-count';count.textContent=counts.get(name).toLocaleString('es-CL');text.append(count);const input=document.createElement('input');input.type='checkbox';input.checked=true;input.dataset.layer=name;input.onchange=()=>{
@@ -107,7 +112,20 @@ document.addEventListener('fullscreenchange',()=>{
 });
 const raycaster=new THREE.Raycaster();let down;renderer.domElement.addEventListener('pointerdown',e=>down={x:e.clientX,y:e.clientY});renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>5||!model)return;raycaster.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1),camera);const hit=raycaster.intersectObjects(meshes,false).find(h=>h.object.visible&&h.point.y<=plane.constant);if(hit){const sel=$('selection');sel.hidden=false;const nm=hit.object.name.replace(/^.*\//,'').replace(/^(MI?_)/,'').replace(/[._]+/g,' ').trim();const l=document.createElement('b');l.textContent=hit.object.userData.layer;const n=document.createElement('span');n.textContent=nm&&nm!==hit.object.userData.layer?nm:'';sel.replaceChildren(l,...(n.textContent?[n]:[]));}else $('selection').hidden=true;});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;offset();camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);dirty=true;});
-renderer.setAnimationLoop(()=>{if(graphicsFailed)return;controls.update();if(dirty){dirty=false;renderer.render(scene,camera);}});
+const flight=setupFlight(camera,controls,()=>{dirty=true},moving=>{
+ clearTimeout(restoreTimer);
+ detail.select(moving);
+ const budget=Math.sqrt(1650000/(innerWidth*innerHeight));
+ setPR(moving?Math.min(maxPR,Math.max(.72,Math.min(1.15,budget))):maxPR);
+});
+$('pilot').addEventListener('click',()=>{closeSheets();syncSheetState();},true);
+renderer.setAnimationLoop(now=>{if(graphicsFailed)return;if(!flight.tick(now)){
+ controls.update();
+ if(dirty&&model){
+  const near=Math.max(.035,Math.min(3,camera.position.distanceTo(controls.target)*.018));
+  if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix();}
+ }
+}if(dirty){dirty=false;renderer.render(scene,camera);}});
 
 $('panel-toggle').onclick=()=>{const open=document.body.classList.toggle('controls-open');$('panel-toggle').setAttribute('aria-expanded',String(open));};
 

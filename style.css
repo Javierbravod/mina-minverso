@@ -280,3 +280,41 @@ footer{background:linear-gradient(to top,#080b2be6,transparent);font-size:10px}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+#flight{position:fixed;right:var(--gutter);top:158px;z-index:5;color:#fff;font:600 14px system-ui;pointer-events:auto}
+#flight [hidden]{display:none!important}
+#flight section,#flight button{background:#15183b;border:1px solid #373e65;border-radius:14px;color:#fff;box-shadow:0 10px 26px #03092830}
+#flight button{font:inherit;cursor:pointer;padding:11px 17px}
+#flight button:hover,#flight [aria-pressed=true],#flight output,#flight .flight-title{color:#00f3db}
+#flight section{padding:14px 18px;width:246px;max-width:82vw}
+#flight .flight-title,#flight section div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#flight .flight-title{letter-spacing:1.5px;font-size:11px;margin-bottom:12px}
+#flight #land{font-size:22px;padding:0 6px;border:0}
+#flight [aria-pressed]{flex:1;padding:9px}
+#flight [aria-pressed=true]{background:#103045;border-color:#00afac}
+#flight label{display:block;margin:18px 0;font-size:13px;color:#c6cdeb}
+#flight output{float:right}
+#flight input{width:100%;accent-color:#00efda;margin:12px 0 0}
+#flight small{color:#c6cdeb}
+@media(max-width:700px){#flight{right:10px;top:122px}}
+
+#flight section{max-height:calc(100dvh - 260px);overflow:auto;overscroll-behavior:contain}
+#flight .flight-title{margin-bottom:8px}
+#flight #manual{width:100%;margin-bottom:12px;color:#061d2c;background:var(--accent);font-size:13px}
+#flight #manual:hover{background:#78fff1}
+#flight #land{line-height:1;width:32px;height:32px}
+#flight button:focus-visible{outline:2px solid white;outline-offset:2px}
+#flight label{margin:12px 0}
+#flight input{display:block}
+#flight:has(#flight-tools:not([hidden])){z-index:5}
+.views{z-index:6}
+@media(min-width:701px) and (max-width:1100px){#flight section{max-height:calc(100dvh - 336px)}}
+@media(max-width:700px){
+ #flight{top:calc(78px + env(safe-area-inset-top))}
+ #flight section{max-height:calc(100dvh - 235px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ .sheet-open #flight{display:none}
+}
+@media(max-height:515px){
+ #flight:has(section:not([hidden])){top:6px}
+ #flight section{max-height:calc(100dvh - 185px);padding:8px 14px}
+ #flight #manual{position:sticky;top:0;z-index:1}
+}

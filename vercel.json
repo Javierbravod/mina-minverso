@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/assets/mina.glb",
-      "destination": "/assets/mina-v10-descarga.glb"
+      "destination": "/assets/mina-v10-holgura.glb"
     }
   ]
 }
