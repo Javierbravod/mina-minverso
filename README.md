@@ -1,5 +1,5 @@
 # Mina Minverso
-El visor sirve únicamente mina-v10-muros.glb con cielo opcional. Los modelos previos se conservan en Git y se excluyen del despliegue. La carpeta mina-v8-textures contiene PNG compartidos necesarios para la planta actual. Validar con npm test.
+El visor sirve únicamente mina-v10-descarga.glb con cielo opcional. Los modelos previos se conservan en Git y se excluyen del despliegue. La carpeta mina-v8-textures contiene PNG compartidos necesarios para la planta actual. Validar con npm test.
 ## Variables privadas
 
 Configurar `MINA_ACCESS_PASSWORD` y `MINA_SESSION_SECRET` en Vercel. Nunca incluir sus valores en Git, documentación ni archivos de ejemplo.

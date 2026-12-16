@@ -6,9 +6,9 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 const $=id=>document.getElementById(id);
-const version='9', versionName='Chancador primario', asset='mina-v10-muros.glb';
+const version='9', versionName='Chancador primario', asset='mina-v10-descarga.glb';
 $('model-heading').textContent=versionName;
-$('model-description').textContent='Planta, sistema eléctrico, grúa móvil y dos camiones CAEX.';
+$('model-description').textContent='Planta, sistema eléctrico, grúa móvil y un camión CAEX.';
 $('source-name').textContent='Chancador_Completov5.unitypackage';
 $('caex-tools').hidden=false;
 window.minaVersion=version;
@@ -53,8 +53,8 @@ function view(type='perspective'){if(!model)return;controls.target.copy(center);
 const onModel=gltf=>{model=gltf.scene;scene.add(model);const completeBox=new THREE.Box3().setFromObject(model);box=new THREE.Box3();model.traverse(o=>{if((o.isMesh||o.isLine)&&o.userData.layer==='Topografía')box.expandByObject(o);});if(box.isEmpty())box.copy(completeBox);center=box.getCenter(new THREE.Vector3());size=box.getSize(new THREE.Vector3());distance=Math.max(...size.toArray())/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)))*1.25;camera.near=Math.max(distance/10000,.01);camera.far=Math.max(distance*30,completeBox.getSize(new THREE.Vector3()).length()*3);camera.updateProjectionMatrix();controls.minDistance=distance*.002;controls.maxDistance=distance*8;
 model.traverse(o=>{if(o.isMesh||o.isLine){meshes.push(o);o.visible=true;let layer=o.userData.layer;for(let p=o.parent;!layer&&p;p=p.parent){if(p.userData.layer)layer=p.userData.layer;else if(/muro/i.test(p.name))layer='Muros';}o.userData.layer=layer||(version==='1'?'Topografía':'Otros elementos');const original=Array.isArray(o.material)?o.material:[o.material];const mats=original.map(m0=>{const key=m0.uuid+'|'+o.userData.layer;let m=matCache.get(key);if(!m){m=m0.clone();if(version==='1'&&m.color)m.color.set(o.userData.layer==='Muros'?'#aeb8bf':'#84907c');if(o.isMesh)m.side=THREE.DoubleSide;if('metalness' in m&&!m.metalnessMap)m.metalness=0;if('roughness' in m&&!m.roughnessMap)m.roughness=.9;matCache.set(key,m);allMats.add(m);}return m;});o.material=Array.isArray(o.material)?mats:mats[0];}});
 const counts=new Map();meshes.forEach(o=>counts.set(o.userData.layer,(counts.get(o.userData.layer)||0)+(o.userData.elementCount??1)));
-const order=['Topografía','Muros','Electricidad','Estructuras','Piping','Equipos y modelo CH4','Grúa móvil','CAEX 01','CAEX 02','Otros elementos'];
-const colors={'Topografía':'#b7c3aa','Muros':'#b7c9d8','Electricidad':'#f3d45c','Estructuras':'#61c9d9','Piping':'#fa8a76','Equipos y modelo CH4':'#b79be4','Grúa móvil':'#f0ad1a','CAEX 01':'#fb8e52','CAEX 02':'#05f2db','Otros elementos':'#aabac1'};
+const order=['Topografía','Muros','Electricidad','Estructuras','Piping','Equipos y modelo CH4','Grúa móvil','CAEX 01','Otros elementos'];
+const colors={'Topografía':'#b7c3aa','Muros':'#b7c9d8','Electricidad':'#f3d45c','Estructuras':'#61c9d9','Piping':'#fa8a76','Equipos y modelo CH4':'#b79be4','Grúa móvil':'#f0ad1a','CAEX 01':'#fb8e52','Otros elementos':'#aabac1'};
 $('layers').replaceChildren();for(const name of order.filter(n=>counts.has(n))){const label=document.createElement('label');label.className='layer';const text=document.createElement('span');const dot=document.createElement('i');dot.className='dot';dot.style.background=colors[name];text.append(dot,document.createTextNode(name));const count=document.createElement('small');count.className='layer-count';count.textContent=counts.get(name).toLocaleString('es-CL');text.append(count);const input=document.createElement('input');input.type='checkbox';input.checked=true;input.dataset.layer=name;input.onchange=()=>{
   meshes.forEach(o=>{if(o.userData.layer===name)o.visible=input.checked;});
   syncLayerStatus();
@@ -132,7 +132,7 @@ document.querySelectorAll('[data-caex]').forEach(button=>button.onclick=()=>{
  if(!model)return;
  const target=button.dataset.caex;
  document.querySelectorAll('[data-caex]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
- document.querySelectorAll('[data-layer]').forEach(input=>setLayer(input,target==='plant'||(target==='both'?input.dataset.layer.startsWith('CAEX '):input.dataset.layer===target)));
+ document.querySelectorAll('[data-layer]').forEach(input=>setLayer(input,target==='plant'||input.dataset.layer===target));
  setCut(100);
  if(target==='plant'){view();return;}
  const focusBox=new THREE.Box3();
